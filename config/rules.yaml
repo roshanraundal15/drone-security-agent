@@ -1,0 +1,104 @@
+# Security & safety rules. Evaluated on every frame, in order, with no LLM in
+# the loop. Message placeholders: {label} {zone_name} {time} {since} {dwell}
+# {visits} {visits_word} {arrival_times} {first_seen} {battery}
+#
+# scope: object -> checked for each tracked object (cooldown per entity)
+#        frame  -> checked once per frame        (cooldown per zone)
+# cooldown_scope: global -> one cooldown for the whole property (e.g. drone battery)
+
+rules:
+  - id: night_loitering
+    description: A person stays at an entry point or fence line at night.
+    when:
+      object_type: person
+      zones: [main_gate, perimeter_north, perimeter_east, perimeter_west, front_door, garage]
+      time_window: ["22:00", "05:30"]
+      min_dwell_s: 60
+    severity: high
+    message: "{label} loitering at {zone_name}, {since} (on scene {dwell})"
+    recommendation: "Hold the drone over {zone_name}, switch on the spotlight and speaker warning, and notify the on-call guard."
+    cooldown_s: 900
+
+  - id: perimeter_breach
+    description: Someone climbing or crossing a fence, at any hour.
+    when:
+      object_type: person
+      activity_in: [climbing]
+    severity: critical
+    message: "Perimeter breach: {label} climbing at {zone_name}, {time}"
+    recommendation: "Track the person, record continuous video, and call security/police. Do not wait for a second confirmation."
+    cooldown_s: 600
+
+  - id: after_hours_restricted
+    description: A person in a restricted area after hours.
+    when:
+      object_type: person
+      zones: [pool, warehouse, generator_shed, back_yard]
+      time_window: ["22:00", "05:30"]
+    severity: medium
+    message: "{label} in {zone_name} after hours, {time}"
+    recommendation: "Check against tonight's guest/staff list; if unknown, keep the drone on the person and alert the owner."
+    cooldown_s: 900
+
+  - id: suspicious_behaviour
+    description: Someone trying doors, peering into vehicles or crouching/hiding.
+    when:
+      object_type: person
+      activity_in: [peering, crouching]
+    severity: high
+    message: "Suspicious behaviour: {label} acting suspiciously at {zone_name}, {time}"
+    recommendation: "Zoom in for identification, keep recording, and alert the guard to check {zone_name}."
+    cooldown_s: 600
+
+  - id: repeat_vehicle
+    description: The same vehicle returns to the property again today.
+    when:
+      object_type: vehicle
+      min_visits_today: 2
+    severity: low
+    message: "{label} entered {visits_word} today ({arrival_times})"
+    recommendation: "Repeat visit logged. If the vehicle is not on the known-vehicles list, flag it for the owner's daily review."
+    cooldown_s: 1800
+
+  - id: night_vehicle
+    description: A vehicle arrives at night.
+    when:
+      object_type: vehicle
+      zones: [main_gate, driveway, parking]
+      time_window: ["23:00", "05:00"]
+      new_arrival_only: true
+    severity: medium
+    message: "Vehicle at night: {label} at {zone_name}, {time}"
+    recommendation: "Capture the plate, compare with known vehicles, and notify the owner if it is not recognised."
+    cooldown_s: 1800
+
+  - id: unattended_package
+    description: A package left in place for more than 15 minutes.
+    when:
+      object_type: package
+      min_dwell_s: 900
+    severity: low
+    message: "Package left unattended at {zone_name} since {since} ({dwell})"
+    recommendation: "Notify the resident to collect the package; watch for anyone picking it up."
+    cooldown_s: 86400
+
+  - id: fire_or_smoke
+    description: Smoke or fire seen anywhere (safety).
+    scope: frame
+    when:
+      object_type: fire
+    severity: critical
+    message: "Fire/smoke detected at {zone_name}, {time}"
+    recommendation: "Call the fire brigade, alert everyone on site, and keep the drone at a safe altitude streaming thermal/RGB video."
+    cooldown_s: 900
+
+  - id: drone_low_battery
+    description: Drone battery low during a mission (operational safety).
+    scope: frame
+    when:
+      battery_below: 20
+    severity: medium
+    message: "Drone battery low ({battery}) near {zone_name}, {time}"
+    recommendation: "Return to dock to charge; schedule the next patrol after charging."
+    cooldown_s: 3600
+    cooldown_scope: global

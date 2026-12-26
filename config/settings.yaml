@@ -1,0 +1,26 @@
+# Runtime settings. Every value here can be overridden on the command line.
+
+perception:
+  provider: mock            # mock (offline text parser) | gemini (free tier) | blip (local/Colab)
+  gemini_model_env: GEMINI_MODEL
+  gemini_default_model: gemini-flash-latest   # alias; check Google AI Studio for the current free models
+  requests_per_minute: 10   # stay under the free-tier limit
+  cache_path: data/captions_cache.json
+  prompt_version: v3
+  scene_change_gate: true   # skip the VLM when the scene has not changed
+
+tracker:
+  continuity_gap_s: 120     # seen again within this gap in the same zone -> same visit (dwell keeps growing)
+  new_visit_gap_s: 900      # absent longer than this -> a new visit ("entered twice")
+  person_match_window_s: 180  # anonymous people are matched by zone + recency inside this window
+
+index:
+  embedder: hash            # hash (free, offline) | minilm | clip
+  dims: 384
+
+memory:
+  short_term_frames: 20     # rolling window the agent always sees
+  summary_bucket_minutes: 60  # hierarchical summaries: per hour -> per day
+
+agent:
+  mode: auto                # auto -> gemini if GEMINI_API_KEY is set, else offline

@@ -1,0 +1,48 @@
+flowchart TB
+  subgraph IN["Inputs"]
+    T["Telemetry stream<br/>lat/lon, alt, heading, battery, mode"]
+    V["Frame stream<br/>sim text frames | real video"]
+  end
+  subgraph ING["Ingest"]
+    S["Timestamp sync<br/>nearest telemetry within 5 s"]
+    VS["Video sampler<br/>1 frame / N s + dHash dedupe"]
+  end
+  subgraph PER["Perception"]
+    G["Scene-change gate<br/>skip VLM if zone looks the same"]
+    P{{"Provider"}}
+    M["Mock: text parser"]
+    GE["Gemini Flash (free tier)<br/>telemetry-aware JSON prompt + cache"]
+    B["BLIP / CLIP (Colab)"]
+  end
+  subgraph CTX["Context"]
+    Z["Geofence<br/>GPS -> zone"]
+    TR["Entity tracker<br/>re-id, dwell, arrivals"]
+    MEM["Context memory<br/>window | entities | hourly -> day summaries"]
+  end
+  subgraph ACT["Decisions"]
+    R["Rule engine (YAML)<br/>no LLM in the alert path"]
+    A["Alerts + recommendation<br/>(Analyst: playbook + history, optional LLM)"]
+  end
+  subgraph IDX["Frame index (SQLite)"]
+    F["frames / objects / entities / alerts / logs"]
+    FTS["FTS5 keyword index"]
+    VEC["caption vectors (dedup)"]
+  end
+  subgraph UI["Interfaces"]
+    AG["Q&A agent<br/>LangChain + Gemini | offline router"]
+    ST["Streamlit dashboard"]
+    CLI["CLI"]
+  end
+  V --> VS --> S
+  T --> S --> Z --> G --> P
+  P --> M & GE & B
+  M & GE & B --> TR --> R --> A
+  TR --> MEM
+  A --> MEM
+  TR --> F
+  A --> F
+  F --- FTS & VEC
+  MEM --> F
+  F --> AG --> ST
+  F --> CLI
+  A --> ST

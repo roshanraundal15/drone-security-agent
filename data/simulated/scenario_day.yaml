@@ -1,0 +1,178 @@
+# A scripted day at the property. The simulator turns this into a frame
+# stream (text descriptions = simulated video) + a telemetry stream.
+#
+# - patrol: the drone leaves the dock every `every_min` minutes and visits each
+#   zone for one frame. A zone shows "No activity" unless a `persistent` object
+#   is there at that time.
+# - episodes: things that happen; the drone hovers (investigate mode) and
+#   captures a frame every `interval_s` seconds. Each line is one frame;
+#   "zone: text" moves the drone to another zone for that frame.
+
+date: "2026-11-24"
+drone_id: DRN-01
+
+patrol:
+  every_min: 30
+  first: "00:30"
+  frame_gap_s: 20
+  altitude_m: 30
+  route: [main_gate, driveway, parking, garage, warehouse, front_door, back_yard, pool,
+          generator_shed, perimeter_north, perimeter_east, perimeter_west]
+
+persistent:
+  - {zone: front_door, start: "07:47", end: "09:20", text: "Brown package left at the front door"}
+  - {zone: garage, start: "09:14", end: "10:29", text: "Blue Ford F150 parked at garage"}
+  - {zone: garage, start: "12:00", end: "16:59", text: "Blue Ford F150 parked at garage"}
+  - {zone: parking, start: "15:31", end: "23:59", text: "Silver Toyota Camry, plate MH02CD5678, parked in parking lot"}
+
+episodes:
+  - name: midnight loiterer at the gate
+    start: "00:01:00"
+    zone: main_gate
+    interval_s: 15
+    frames:
+      - Person in black hoodie standing near main gate, looking around
+      - Person in black hoodie standing near main gate, looking around
+      - Person in black hoodie loitering at main gate, pacing
+      - Person in black hoodie loitering at main gate, pacing
+      - Person in black hoodie loitering at main gate, pacing
+      - Person in black hoodie peering through the main gate
+      - Person in black hoodie peering through the main gate
+      - Person in black hoodie walking away from the main gate
+      - No activity at main gate
+
+  - name: fence climber
+    start: "02:30:00"
+    zone: perimeter_north
+    interval_s: 10
+    frames:
+      - Person in dark jacket climbing the north fence with a ladder
+      - Person in dark jacket climbing the north fence with a ladder
+      - "back_yard: Person in dark jacket running across the back yard"
+      - "back_yard: Person in dark jacket crouching near the back yard shed"
+      - "back_yard: Person in dark jacket running across the back yard"
+      - "perimeter_north: Person in dark jacket climbing the north fence with a ladder"
+      - "perimeter_north: No activity along the north fence"
+
+  - name: stray dog
+    start: "05:10:00"
+    zone: driveway
+    interval_s: 15
+    frames:
+      - A brown dog walking across the driveway
+      - A brown dog walking across the driveway
+
+  - name: courier delivery
+    start: "07:45:00"
+    zone: main_gate
+    interval_s: 30
+    frames:
+      - White FedEx delivery van entering through main gate
+      - "driveway: White FedEx delivery van driving up the driveway"
+      - "front_door: Courier in purple uniform delivering a brown package at the front door"
+      - "front_door: Brown package left at the front door"
+      - "main_gate: White FedEx delivery van leaving through main gate"
+
+  - name: owner's pickup arrives
+    start: "09:12:00"
+    zone: main_gate
+    interval_s: 30
+    frames:
+      - Blue Ford F150 pickup truck entering through main gate
+      - "driveway: Blue Ford F150 pickup truck driving up the driveway"
+      - "garage: Blue Ford F150 parked at garage, a man walking to the house"
+
+  - name: resident collects package
+    start: "09:20:00"
+    zone: front_door
+    interval_s: 20
+    frames:
+      - Resident in grey kurta carrying a brown package into the house
+      - No activity at front door
+
+  - name: pickup leaves
+    start: "10:30:00"
+    zone: main_gate
+    interval_s: 20
+    frames:
+      - Blue Ford F150 pickup truck leaving through main gate
+      - No activity at main gate
+
+  - name: pickup is back
+    start: "12:00:00"
+    zone: garage
+    interval_s: 20
+    frames:
+      - Blue Ford F150 parked at garage
+      - Blue Ford F150 parked at garage
+
+  - name: gardener
+    start: "13:05:00"
+    zone: back_yard
+    interval_s: 30
+    frames:
+      - Gardener in green uniform mowing the lawn in the back yard
+      - Gardener in green uniform mowing the lawn in the back yard
+      - Gardener in green uniform watering plants in the back yard
+
+  - name: guests arrive
+    start: "15:30:00"
+    zone: main_gate
+    interval_s: 30
+    frames:
+      - Silver Toyota Camry, plate MH02CD5678, entering through main gate
+      - "parking: Silver Toyota Camry, plate MH02CD5678, parked in parking lot, two people walking to the house"
+
+  - name: family dog walk
+    start: "16:10:00"
+    zone: driveway
+    interval_s: 30
+    frames:
+      - Two people walking a dog along the driveway
+      - Two people walking a dog along the driveway
+
+  - name: pickup leaves again
+    start: "17:00:00"
+    zone: main_gate
+    interval_s: 20
+    frames:
+      - Blue Ford F150 pickup truck leaving through main gate
+
+  - name: generator smoke
+    start: "18:40:00"
+    zone: generator_shed
+    interval_s: 15
+    frames:
+      - Smoke rising from the generator shed
+      - Smoke rising from the generator shed
+      - Thick smoke near the generator shed, no people visible
+      - Thin smoke near the generator shed, no flames visible
+
+  - name: long investigation drains battery
+    start: "20:50:00"
+    zone: perimeter_east
+    interval_s: 20
+    battery_pct: 18
+    mode: return_to_dock
+    frames:
+      - No activity along the east fence
+      - "dock: No activity at the drone dock"
+
+  - name: night motorcycle
+    start: "23:10:00"
+    zone: main_gate
+    interval_s: 15
+    frames:
+      - Red motorcycle idling at the main gate with rider in helmet
+      - Red motorcycle idling at the main gate with rider in helmet
+      - Red motorcycle idling at the main gate with rider in helmet
+      - Red motorcycle leaving the main gate
+
+  - name: person near the pool after hours
+    start: "23:40:00"
+    zone: pool
+    interval_s: 15
+    frames:
+      - Person in white t-shirt walking near the pool
+      - Person in white t-shirt standing by the pool
+      - Person in white t-shirt walking near the pool

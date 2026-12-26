@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drone-security-agent"
+version = "0.1.0"
+description = "Prototype Drone Security Analyst Agent: telemetry + video frames -> detections, alerts, frame index, Q&A agent"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[project.scripts]
+drone-agent = "drone_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["scale: slower scale tests (run with -m scale)"]
+addopts = "-q"

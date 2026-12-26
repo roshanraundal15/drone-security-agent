@@ -1,0 +1,6 @@
+# Optional open-source models (heavy: ~2 GB download). Best run on free Google Colab GPU.
+torch
+transformers>=4.40     # BLIP captioning
+open_clip_torch        # CLIP embeddings / zero-shot tags
+sentence-transformers  # MiniLM text embeddings
+pillow

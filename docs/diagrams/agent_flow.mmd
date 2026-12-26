@@ -1,0 +1,10 @@
+flowchart LR
+  U["User: 'When did the blue F150 arrive?'"] --> AG["Agent<br/>(LangChain create_agent + Gemini,<br/>or offline router)"]
+  AG -->|tool call| EH["entity_history('blue F150')"]
+  EH --> IDX[("Frame index")]
+  IDX --> EH --> AG
+  AG --> A1["'Arrived 09:12 and 12:00 [F000233, F000295]'"]
+  U2["User: 'when did it leave?'"] --> AG
+  AG -->|"resolves 'it' from conversation memory"| FO["find_objects('Blue Ford F150')"]
+  FO --> IDX
+  AG --> A2["'Left at 10:30 and 17:00 via Main Gate'"]

@@ -1,0 +1,17 @@
+# Core (all free / open source). Python 3.10+
+pydantic>=2.6
+pyyaml>=6.0
+numpy>=1.26
+pandas>=2.1
+opencv-python-headless>=4.9
+streamlit>=1.50
+pytest>=8.0
+
+# Free-tier LLM / VLM (Gemini API key from Google AI Studio, no card needed)
+google-genai>=1.0
+
+# Agent framework
+langchain>=1.0
+langchain-core>=1.0
+langchain-google-genai>=2.1
+langgraph>=0.2

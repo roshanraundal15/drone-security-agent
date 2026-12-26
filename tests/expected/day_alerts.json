@@ -1,0 +1,57 @@
+[
+ {
+  "time": "00:02",
+  "rule": "night_loitering",
+  "severity": "high"
+ },
+ {
+  "time": "00:02",
+  "rule": "suspicious_behaviour",
+  "severity": "high"
+ },
+ {
+  "time": "02:30",
+  "rule": "perimeter_breach",
+  "severity": "critical"
+ },
+ {
+  "time": "02:30",
+  "rule": "after_hours_restricted",
+  "severity": "medium"
+ },
+ {
+  "time": "02:30",
+  "rule": "suspicious_behaviour",
+  "severity": "high"
+ },
+ {
+  "time": "08:01",
+  "rule": "unattended_package",
+  "severity": "low"
+ },
+ {
+  "time": "12:00",
+  "rule": "repeat_vehicle",
+  "severity": "low"
+ },
+ {
+  "time": "18:40",
+  "rule": "fire_or_smoke",
+  "severity": "critical"
+ },
+ {
+  "time": "20:50",
+  "rule": "drone_low_battery",
+  "severity": "medium"
+ },
+ {
+  "time": "23:10",
+  "rule": "night_vehicle",
+  "severity": "medium"
+ },
+ {
+  "time": "23:40",
+  "rule": "after_hours_restricted",
+  "severity": "medium"
+ }
+]

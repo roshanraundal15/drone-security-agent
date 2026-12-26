@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+runs/
+*.db
+*.db-wal
+*.db-shm
+data/samples/*.mp4
+data/samples/*.avi
+data/samples/*.mov
+!data/samples/README.md
+.DS_Store

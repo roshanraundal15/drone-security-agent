@@ -1,0 +1,10 @@
+flowchart TB
+  F["86,400 frames / day<br/>(2.3 M chars of captions)"] --> W["Level 1: short-term window<br/>last 20 frames"]
+  F --> E["Level 2: entity memory<br/>17 entities: arrivals, zones, dwell"]
+  F --> H["Level 3: hourly summaries<br/>24 short paragraphs"]
+  H --> D["Day summary<br/>1 sentence"]
+  W & E & H & D --> P["Agent system prompt<br/>~5 K chars (≈470x smaller)"]
+  P --> Q{"Question needs detail?"}
+  Q -- yes --> TOOLS["Tools fetch raw frames on demand<br/>find_objects, search_frames, entity_history ..."]
+  Q -- no --> ANS["Answer"]
+  TOOLS --> ANS

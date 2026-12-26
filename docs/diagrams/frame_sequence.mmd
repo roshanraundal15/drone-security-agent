@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  participant D as Drone (telemetry + camera)
+  participant S as Sync + Geofence
+  participant G as Scene gate
+  participant V as VLM / parser
+  participant T as Tracker
+  participant R as Rule engine
+  participant A as Analyst
+  participant I as Index
+  D->>S: frame 00:02:00 + GPS (19.07602, 72.87792)
+  S->>G: zone = main_gate
+  G->>V: scene changed -> describe(frame, time, zone, altitude)
+  V-->>T: "Person in black hoodie loitering at main gate"
+  T->>T: match P001, same zone, dwell = 60 s
+  T->>R: TrackResult(P001, dwell 60 s)
+  R->>R: night_loitering: person, gate, 22:00-05:30, dwell>=60 s
+  R->>A: Alert HIGH "loitering at Main Gate, 00:01"
+  A-->>R: recommendation (playbook + entity history)
+  R->>I: store frame, objects, alert, log (sub-millisecond)
+  Note over R,I: Alert decision never waits for an LLM
